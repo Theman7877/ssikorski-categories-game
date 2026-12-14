@@ -51,12 +51,14 @@ function landing() {
   main.innerHTML = `
     <div class="splash"><div class="kicker">${bad ? `😕 No game found with code ${esc((params.get("code") || "").toUpperCase())}` : "Welcome!"}</div></div>
     <div class="landing">
-      <div class="lcard"><h2>Host game</h2><p>Start a brand-new game from this screen. Players scan the QR code to join.</p><button class="btn" id="host">🎄 Host game</button></div>
+      <div class="lcard"><h2>Host game</h2><p>Start a brand-new game. Pick how this device takes part.</p>
+        <button class="btn" id="host">📺 Use as Leaderboard</button>
+        <div class="dim" style="font-size:.8em;margin:.3em 0 .9em">Big screen with the QR code, timer and answers. Players join on their phones.</div>
+        <button class="btn gold" id="playhere">🎮 Join as a Player</button>
+        <div class="dim" style="font-size:.8em;margin-top:.3em">Play from this device. You'll get a room code and QR to share.</div></div>
       <div class="lcard"><h2>Join game</h2><p>Game already started on a phone? Enter its room code and this screen becomes the big scoreboard.</p>
         <input id="jc" class="field" maxlength="4" placeholder="ABCD" autocomplete="off" /><button class="btn gold" id="joinb">📺 Join game</button><div class="err" id="jerr"></div></div>
-    </div>
-    <div style="max-width:30em;margin:1.6em auto 0;text-align:center"><div class="dim" style="margin-bottom:.4em">Want to play yourself on this device instead?</div>
-      <button class="btn" id="playhere" style="background:linear-gradient(#35c07a,#1a8f55);box-shadow:0 5px 0 #0e5c35">🎮 Play on this device</button></div>`;
+    </div>`;
   $("playhere").onclick = () => (location.href = "/play");
   $("host").onclick = () => goRoom(newCode(), false);
   const go = () => {
