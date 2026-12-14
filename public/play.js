@@ -69,7 +69,8 @@ function showJoin(msg) {
       ${room ? "" : `<input id="rc" class="field" maxlength="4" placeholder="Room code (to join a game)" autocapitalize="characters" autocomplete="off" style="margin-bottom:10px;text-transform:uppercase;text-align:center;letter-spacing:.3em" />`}
       <div class="err" id="err">${esc(msg || "")}</div>
       <button class="btn green" id="go">Join game</button>
-      ${room ? "" : `<p class="dim" style="text-align:center;margin:12px 0 8px">— or —</p><button class="btn gold" id="new">🎁 Start a new game</button>`}
+      ${room ? "" : `<p class="dim" style="text-align:center;margin:12px 0 8px">— or —</p><button class="btn gold" id="new">🎁 Start a new game</button>
+        <p class="dim" style="text-align:center;margin:14px 0 0;font-size:.9em">On a TV, monitor or tablet? <a href="/?tv=1" style="color:var(--gold)">Use this device as the big screen instead</a></p>`}
     </div>`;
   root.querySelectorAll(".avgrid button").forEach((b) => {
     b.onclick = () => {

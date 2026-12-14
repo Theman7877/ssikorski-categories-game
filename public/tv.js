@@ -31,7 +31,10 @@ function landing() {
       <div class="lcard"><h2>Host game</h2><p>Start a brand-new game from this screen. Players scan the QR code to join.</p><button class="btn" id="host">🎄 Host game</button></div>
       <div class="lcard"><h2>Join game</h2><p>Game already started on a phone? Enter its room code and this screen becomes the big scoreboard.</p>
         <input id="jc" class="field" maxlength="4" placeholder="ABCD" autocomplete="off" /><button class="btn gold" id="joinb">📺 Join game</button><div class="err" id="jerr"></div></div>
-    </div>`;
+    </div>
+    <div style="max-width:30em;margin:1.6em auto 0;text-align:center"><div class="dim" style="margin-bottom:.4em">Want to play yourself on this device instead?</div>
+      <button class="btn" id="playhere" style="background:linear-gradient(#35c07a,#1a8f55);box-shadow:0 5px 0 #0e5c35">🎮 Play on this device</button></div>`;
+  $("playhere").onclick = () => (location.href = "/play");
   $("host").onclick = () => (location.href = "/?room=" + newCode());
   const go = () => {
     const c = $("jc").value.trim().toUpperCase();
