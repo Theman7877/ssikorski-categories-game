@@ -231,6 +231,10 @@ body.ph { font-size: 17px; }
 .lcard p { opacity: .85; line-height: 1.4; margin: 0 0 1em; }
 .lcard .field { text-align: center; text-transform: uppercase; letter-spacing: .4em; font-size: 1.6em; margin-bottom: .5em; }
 .lcard .btn { font-size: 1.15em; }
+.lcard { display: grid; grid-row: span 4; grid-template-rows: subgrid; row-gap: .4em; }
+.lcard .intro p { margin-bottom: .8em; }
+.lcard .intro .field { margin-bottom: .2em; }
+.lcard .note { font-size: .8em; margin-top: .4em; }
 
 /* narrow TV windows (tablets, small browser panes) */
 @media (max-width: 900px) {

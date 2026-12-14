@@ -51,13 +51,19 @@ function landing() {
   main.innerHTML = `
     <div class="splash"><div class="kicker">${bad ? `😕 No game found with code ${esc((params.get("code") || "").toUpperCase())}` : "Welcome!"}</div></div>
     <div class="landing">
-      <div class="lcard"><h2>Host game</h2><p>Start a brand-new game. Pick how this device takes part.</p>
-        <button class="btn" id="host">📺 Use as Leaderboard</button>
-        <div class="dim" style="font-size:.8em;margin:.3em 0 .9em">Big screen with the QR code, timer and answers. Players join on their phones.</div>
-        <button class="btn gold" id="playhere">🎮 Host as Player</button>
-        <div class="dim" style="font-size:.8em;margin-top:.3em">Play from this device. You'll get a room code and QR to share.</div></div>
-      <div class="lcard"><h2>Join game</h2><p>Game already started on a phone? Enter its room code, then choose how this device joins.</p>
-        <input id="jc" class="field" maxlength="4" placeholder="ABCD" autocomplete="off" /><button class="btn gold" id="joinb">📺 Join as Leaderboard</button><div class="dim" style="font-size:.8em;margin:.3em 0 .9em">Show the board for a game already running.</div><button class="btn" id="joinp">🎮 Join as Player</button><div class="dim" style="font-size:.8em;margin-top:.3em">Play from this device in that game.</div><div class="err" id="jerr"></div></div>
+      <div class="lcard"><h2>Host game</h2>
+        <div class="intro"><p>Start a brand-new game. Pick how this device takes part.</p></div>
+        <div class="opt"><button class="btn" id="host">📺 Use as Leaderboard</button>
+          <div class="dim note">Big screen with the QR code, timer and answers. Players join on their phones.</div></div>
+        <div class="opt"><button class="btn gold" id="playhere">🎮 Host as Player</button>
+          <div class="dim note">Play from this device. You'll get a room code and QR to share.</div></div></div>
+      <div class="lcard"><h2>Join game</h2>
+        <div class="intro"><p>Game already started on a phone? Enter its room code, then choose how this device joins.</p>
+          <input id="jc" class="field" maxlength="4" placeholder="ABCD" autocomplete="off" /><div class="err" id="jerr"></div></div>
+        <div class="opt"><button class="btn" id="joinb">📺 Join as Leaderboard</button>
+          <div class="dim note">Show the board for a game already running.</div></div>
+        <div class="opt"><button class="btn gold" id="joinp">🎮 Join as Player</button>
+          <div class="dim note">Play from this device in that game.</div></div></div>
     </div>`;
   $("playhere").onclick = () => (location.href = "/play");
   $("host").onclick = () => goRoom(newCode(), false);
