@@ -14,7 +14,7 @@ try {
   saved = JSON.parse(sessionStorage.getItem("tv") || "{}");
 } catch {}
 const navType = (performance.getEntriesByType("navigation")[0] || {}).type || "navigate";
-const resumable = navType === "reload" && saved.code && Date.now() - (saved.at || 0) < 3 * 3600e3;
+const resumable = navType === "reload" && saved.code && Date.now() - (saved.at || 0) < 3600e3;
 if (!resumable) {
   saved = {};
   sessionStorage.removeItem("tv");
