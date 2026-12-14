@@ -1,7 +1,7 @@
 // End-to-end simulation: run `npm run dev:fast` first, then `npm test`.
 // Plays a full game with 3 bot players against a local dev server.
 const BASE = process.env.BASE || "ws://localhost:8787";
-const room = "TEST";
+const room = Array.from({ length: 4 }, () => "ABCDEFGHJKLMNPRSTW"[Math.floor(Math.random() * 18)]).join("");
 const log = (...a) => console.log(...a);
 
 function client(role, name) {

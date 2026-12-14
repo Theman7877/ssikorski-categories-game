@@ -1,5 +1,11 @@
 import { connect, esc, snow } from "./net.js";
 import { startsOk } from "./shared.js";
+import { openHelp } from "./help.js";
+
+document.addEventListener("click", (e) => {
+  if (e.target.closest("[data-help]")) openHelp();
+});
+const HELPBTN = `<button class="hbtn" data-help aria-label="How to play">?</button>`;
 
 snow(document.getElementById("snow"));
 const root = document.getElementById("root");
@@ -54,7 +60,7 @@ function qrSvg(text) {
 function showJoin(msg) {
   formKey = null;
   root.innerHTML = `
-    <div class="top"><div class="logo">Christmas Categories</div></div>
+    <div class="top"><div class="logo">Christmas Categories</div>${HELPBTN}</div>
     <div class="card">
       <h2>${room ? "Join the party 🎄" : "Let's play 🎄"}</h2>
       ${room ? `<p class="dim">Room <b class="gold">${esc(room)}</b></p>` : ""}
@@ -144,7 +150,7 @@ const remaining = () => Math.max(0, S.deadline - net.now());
 
 function header() {
   const m = me();
-  return `<div class="top"><div class="logo">Categories</div>${m ? `<div class="me"><span class="av">${m.avatar}</span>${esc(m.name)} · <b class="gold">${m.score}</b></div>` : ""}</div>`;
+  return `<div class="top"><div class="logo">Categories</div><div class="right">${m ? `<div class="me"><span class="av">${m.avatar}</span>${esc(m.name)} · <b class="gold">${m.score}</b></div>` : ""}${HELPBTN}</div></div>`;
 }
 
 function board(showRound) {
