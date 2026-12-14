@@ -14,7 +14,7 @@ try {
   saved = JSON.parse(sessionStorage.getItem("tv") || "{}");
 } catch {}
 const navType = (performance.getEntriesByType("navigation")[0] || {}).type || "navigate";
-const resumable = navType === "reload" && saved.code && Date.now() - (saved.at || 0) < 3600e3;
+const resumable = navType === "reload" && saved.code && Date.now() - (saved.at || 0) < 2 * 3600e3;
 if (!resumable) {
   saved = {};
   sessionStorage.removeItem("tv");
@@ -265,8 +265,16 @@ function board(s, showRound) {
 }
 
 // ---------- ticking ----------
+const CORNER = { countdown: "Starting", intro: "Round starts", play: "Time left", review: "Next answer", roundEnd: "Next round" };
 function tick() {
   if (!S) return;
+  const cn = $("corner");
+  if (CORNER[S.phase] && S.deadline) {
+    const ms = remaining();
+    cn.hidden = false;
+    cn.textContent = `⏱ ${CORNER[S.phase]} ${fmt(ms)}`;
+    cn.className = S.phase !== "play" ? "" : ms <= 10000 ? "crit" : ms <= 30000 ? "low" : "";
+  } else cn.hidden = true;
   if (S.phase === "countdown" && $("cd")) $("cd").textContent = Math.max(1, Math.ceil(remaining() / 1000));
   if (S.phase === "play" && $("tnum")) {
     const ms = remaining();

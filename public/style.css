@@ -257,3 +257,8 @@ body.ph { font-size: 17px; }
 .modal .sheet .ways { border-top: 2px dashed var(--line); margin-top: 20px; padding-top: 4px; }
 .modal .sheet .tag { display: inline-block; background: var(--red); border-radius: 99px; padding: 0 10px; font-size: .8em; margin-right: 6px; }
 .modal .xbtn { position: sticky; top: 0; float: right; }
+
+/* subtle corner timer */
+#corner { position: fixed; left: 1.2vw; bottom: 1vw; z-index: 3; opacity: .55; font-variant-numeric: tabular-nums; font-weight: 800; font-size: .95em; background: rgba(0,0,0,.28); border: 1px solid var(--line); border-radius: 99px; padding: .25em .9em; pointer-events: none; }
+#corner.low { opacity: .9; color: var(--warn); }
+#corner.crit { opacity: 1; color: var(--bad); }
