@@ -1,0 +1,17 @@
+{
+  "name": "ssikorski-categories-game",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Christmas Scattergories - a host-less party game played on phones with a TV scoreboard",
+  "scripts": {
+    "dev": "wrangler dev",
+    "dev:fast": "wrangler dev --var FAST:1",
+    "deploy": "wrangler deploy",
+    "test": "node test/sim.mjs"
+  },
+  "devDependencies": {
+    "qrcode-generator": "^1.4.4",
+    "wrangler": "^4.0.0"
+  }
+}
