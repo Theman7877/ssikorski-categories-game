@@ -187,18 +187,19 @@ function render() {
   switch (S.phase) {
     case "lobby": {
       const n = S.players.filter((p) => p.connected).length;
-      root.innerHTML = `${header()}
-        <div class="card"><h2>You're in! 🎅</h2>
-          <p>Wait for everyone to join (using the room code or QR below, or the TV). When <b>everyone</b> is here, tap the big button — the game locks and runs itself.</p>
-          <div class="plist">${S.players.map((p) => `<div class="pl ${p.connected ? "" : "off"}"><span class="av">${p.avatar}</span><span>${esc(p.name)}</span></div>`).join("")}</div>
-          <button class="vbtn" id="edit" style="margin-top:12px;width:100%;font-size:.95em">✏️ Change my name / elf</button></div>
-        <button class="btn green" id="ready" ${n < 2 ? "disabled" : ""}>✅ ALL PLAYERS READY</button>
-        <p class="dim" style="text-align:center">${n < 2 ? "Waiting for at least 2 players…" : `${n} players joined. This locks the game for everyone!`}</p>
-        <div class="card" style="text-align:center;margin-top:18px"><div class="dim">Room code</div>
+      const share = `<div class="card" style="text-align:center;margin-top:12px"><div class="dim">Room code</div>
           <div class="display gold" style="font-size:2.8em;letter-spacing:.15em;line-height:1.1">${esc(room)}</div>
           <div style="background:#fff;border-radius:14px;padding:8px;width:170px;margin:10px auto">${qrSvg(inviteUrl())}</div>
           <p class="dim" style="font-size:.85em;margin-bottom:10px">Invite friends: have them scan this, or open <b>${esc(location.host)}/play</b> and type the code.<br>Got a TV? Open <b>${esc(location.host)}</b> on it, choose <b>Join game</b> and enter the code.</p>
           <button class="vbtn" id="share" style="width:100%">📤 Share invite</button></div>`;
+      const ready = `<button class="btn green" id="ready" ${n < 2 ? "disabled" : ""}>✅ ALL PLAYERS READY</button>
+        <p class="dim" style="text-align:center">${n < 2 ? "Waiting for at least 2 players…" : `${n} players joined. This locks the game for everyone!`}</p>`;
+      root.innerHTML = `${header()}
+        <div class="card"><h2>You're in! 🎅</h2>
+          <p>${n < 2 ? "You're the first one here. <b>Waiting for others to join</b> — share the room code or QR code below." : "Waiting for everyone else to join. When <b>everyone</b> is here, tap the big button — the game locks and runs itself."}</p>
+          <div class="plist">${S.players.map((p) => `<div class="pl ${p.connected ? "" : "off"}"><span class="av">${p.avatar}</span><span>${esc(p.name)}</span></div>`).join("")}</div>
+          <button class="vbtn" id="edit" style="margin-top:12px;width:100%;font-size:.95em">✏️ Change my name / elf</button></div>
+        ${n < 2 ? share + ready : ready + share}`;
       root.querySelector("#share").onclick = shareInvite;
       root.querySelector("#edit").onclick = showEdit;
       const rb = root.querySelector("#ready");

@@ -8,6 +8,12 @@ const newCode = () => Array.from({ length: 4 }, () => CODE_LETTERS[Math.floor(Ma
 const params = new URLSearchParams(location.search);
 const room = (params.get("room") || "").toUpperCase();
 const hasRoom = /^[A-Z]{4}$/.test(room);
+// A phone that opens the main page is a player, not a TV: send it to the phone flow.
+// (Add ?tv=1 to force the big-screen page on any device.)
+const isPhone = navigator.maxTouchPoints > 0 && Math.min(screen.width, screen.height) < 700;
+if (isPhone && params.get("tv") !== "1") {
+  location.replace(hasRoom ? `/play?r=${room}` : "/play");
+}
 const joinMode = params.get("j") === "1"; // this screen joined a game that a phone started
 const joinUrl = `${location.origin}/play?r=${room}`;
 
