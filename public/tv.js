@@ -6,19 +6,26 @@ snow(document.getElementById("snow"));
 const CODE_LETTERS = "ABCDEFGHJKLMNPRSTWXYZ";
 const newCode = () => Array.from({ length: 4 }, () => CODE_LETTERS[Math.floor(Math.random() * CODE_LETTERS.length)]).join("");
 const params = new URLSearchParams(location.search);
-// The room lives in this tab's sessionStorage, so a refresh keeps the game but a
-// fresh visit to the main page always starts at the Host / Join / Play choice.
-// (An explicit ?room=ABCD link still works.)
+// The room is remembered only so that REFRESHING this tab keeps the game going.
+// Opening the site any other way (typing the address, a bookmark, a link, history
+// autocomplete, restarting the browser) always starts at Host / Join / Play.
 let saved = {};
 try {
   saved = JSON.parse(sessionStorage.getItem("tv") || "{}");
 } catch {}
-const fromUrl = (params.get("room") || "").toUpperCase();
-const room = /^[A-Z]{4}$/.test(fromUrl) ? fromUrl : saved.code || "";
+const navType = (performance.getEntriesByType("navigation")[0] || {}).type || "navigate";
+const resumable = navType === "reload" && saved.code && Date.now() - (saved.at || 0) < 3 * 3600e3;
+if (!resumable) {
+  saved = {};
+  sessionStorage.removeItem("tv");
+}
+if (params.has("room")) history.replaceState(null, "", "/"); // old ?room= links are ignored
+const room = saved.code || "";
 const hasRoom = /^[A-Z]{4}$/.test(room);
 const goRoom = (code, j) => {
-  sessionStorage.setItem("tv", JSON.stringify({ code, j }));
-  location.href = "/";
+  sessionStorage.setItem("tv", JSON.stringify({ code, j, at: Date.now() }));
+  history.replaceState(null, "", "/");
+  location.reload(); // a reload is what lets the saved room be resumed
 };
 const leaveRoom = () => {
   sessionStorage.removeItem("tv");
@@ -30,7 +37,7 @@ const isPhone = navigator.maxTouchPoints > 0 && Math.min(screen.width, screen.he
 if (isPhone && params.get("tv") !== "1") {
   location.replace(hasRoom ? `/play?r=${room}` : "/play");
 }
-const joinMode = fromUrl ? params.get("j") === "1" : !!saved.j; // this screen joined a game that a phone started
+const joinMode = !!saved.j; // this screen joined a game that a phone started
 const joinUrl = `${location.origin}/play?r=${room}`;
 
 const $ = (id) => document.getElementById(id);
