@@ -6,26 +6,35 @@ snow(document.getElementById("snow"));
 const CODE_LETTERS = "ABCDEFGHJKLMNPRSTWXYZ";
 const newCode = () => Array.from({ length: 4 }, () => CODE_LETTERS[Math.floor(Math.random() * CODE_LETTERS.length)]).join("");
 const params = new URLSearchParams(location.search);
-let room = (params.get("room") || "").toUpperCase();
-if (!/^[A-Z]{4}$/.test(room)) {
-  try {
-    const saved = JSON.parse(localStorage.getItem("tvRoom") || "null");
-    if (saved && Date.now() - saved.at < 12 * 3600e3) room = saved.code;
-  } catch {}
-}
-if (!/^[A-Z]{4}$/.test(room)) room = newCode();
-localStorage.setItem("tvRoom", JSON.stringify({ code: room, at: Date.now() }));
-document.getElementById("roomcode").textContent = room;
+const room = (params.get("room") || "").toUpperCase();
+const hasRoom = /^[A-Z]{4}$/.test(room);
+const joinMode = params.get("j") === "1"; // this screen joined a game that a phone started
 const joinUrl = `${location.origin}/play?r=${room}`;
 
 const $ = (id) => document.getElementById(id);
 const main = $("main");
 const nr = $("newroom");
-nr.onclick = () => {
-  localStorage.setItem("tvRoom", JSON.stringify({ code: newCode(), at: Date.now() }));
-  history.replaceState(null, "", "/");
-  location.reload();
-};
+nr.textContent = "Back to start";
+nr.onclick = () => (location.href = "/");
+
+function landing() {
+  const bad = params.get("err") === "noroom";
+  main.innerHTML = `
+    <div class="splash"><div class="kicker">${bad ? `😕 No game found with code ${esc((params.get("code") || "").toUpperCase())}` : "Welcome!"}</div></div>
+    <div class="landing">
+      <div class="lcard"><h2>Host game</h2><p>Start a brand-new game from this screen. Players scan the QR code to join.</p><button class="btn" id="host">🎄 Host game</button></div>
+      <div class="lcard"><h2>Join game</h2><p>Game already started on a phone? Enter its room code and this screen becomes the big scoreboard.</p>
+        <input id="jc" class="field" maxlength="4" placeholder="ABCD" autocomplete="off" /><button class="btn gold" id="joinb">📺 Join game</button><div class="err" id="jerr"></div></div>
+    </div>`;
+  $("host").onclick = () => (location.href = "/?room=" + newCode());
+  const go = () => {
+    const c = $("jc").value.trim().toUpperCase();
+    if (!/^[A-Z]{4}$/.test(c)) return ($("jerr").textContent = "Enter the 4-letter room code.");
+    location.href = `/?room=${c}&j=1`;
+  };
+  $("joinb").onclick = go;
+  $("jc").onkeydown = (e) => e.key === "Enter" && go();
+}
 
 function qrSvg(text) {
   const q = qrcode(0, "M");
@@ -45,11 +54,14 @@ let net;
 let totalMs = 1;
 let revealed = false;
 
-net = connect({
+if (hasRoom) $("roomcode").textContent = room;
+else landing();
+if (hasRoom) net = connect({
   room,
-  hello: () => ({ t: "hello", role: "tv" }),
+  hello: () => ({ t: "hello", role: "tv", join: joinMode }),
   onStatus: (ok) => ($("off").hidden = ok),
   onMessage: (m) => {
+    if (m.t === "noroom") location.href = `/?err=noroom&code=${room}`;
     if (m.t === "state") {
       S = m;
       render();

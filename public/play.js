@@ -37,17 +37,33 @@ let doneSent = false;
 let editing = false;
 
 // ---------- join screen ----------
+const CODE_LETTERS = "ABCDEFGHJKLMNPRSTWXYZ";
+const newCode = () => Array.from({ length: 4 }, () => CODE_LETTERS[Math.floor(Math.random() * CODE_LETTERS.length)]).join("");
+
+function qrSvg(text) {
+  const q = qrcode(0, "M");
+  q.addData(text);
+  q.make();
+  const n = q.getModuleCount();
+  const m = 2;
+  let d = "";
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) d += `M${c + m} ${r + m}h1v1h-1z`;
+  return `<svg viewBox="0 0 ${n + 2 * m} ${n + 2 * m}" shape-rendering="crispEdges" style="width:100%;display:block"><path d="${d}" fill="#0b2e22"/></svg>`;
+}
+
 function showJoin(msg) {
   formKey = null;
   root.innerHTML = `
     <div class="top"><div class="logo">Christmas Categories</div></div>
     <div class="card">
-      <h2>Join the party 🎄</h2>
-      ${room ? `<p class="dim">Room <b class="gold">${esc(room)}</b></p>` : `<input id="rc" class="field" maxlength="4" placeholder="Room code (on the TV)" autocapitalize="characters" style="margin-bottom:10px;text-transform:uppercase" />`}
+      <h2>${room ? "Join the party 🎄" : "Let's play 🎄"}</h2>
+      ${room ? `<p class="dim">Room <b class="gold">${esc(room)}</b></p>` : ""}
       <input id="nm" class="field" maxlength="14" placeholder="Your name" value="${esc(profile.name)}" autocomplete="off" />
       <div class="avgrid">${AVATARS.map((a) => `<button type="button" data-a="${a}" class="${a === profile.avatar ? "sel" : ""}">${a}</button>`).join("")}</div>
+      ${room ? "" : `<input id="rc" class="field" maxlength="4" placeholder="Room code (to join a game)" autocapitalize="characters" autocomplete="off" style="margin-bottom:10px;text-transform:uppercase;text-align:center;letter-spacing:.3em" />`}
       <div class="err" id="err">${esc(msg || "")}</div>
       <button class="btn green" id="go">Join game</button>
+      ${room ? "" : `<p class="dim" style="text-align:center;margin:12px 0 8px">— or —</p><button class="btn gold" id="new">🎁 Start a new game</button>`}
     </div>`;
   root.querySelectorAll(".avgrid button").forEach((b) => {
     b.onclick = () => {
@@ -55,20 +71,27 @@ function showJoin(msg) {
       root.querySelectorAll(".avgrid button").forEach((x) => x.classList.toggle("sel", x === b));
     };
   });
-  const go = () => {
+  const err = (t) => (root.querySelector("#err").textContent = t);
+  const go = (isNew) => {
     const name = root.querySelector("#nm").value.trim();
-    if (!room) {
+    if (!name) return err("Please enter your name.");
+    if (isNew) {
+      room = newCode();
+      history.replaceState(null, "", "/play?r=" + room);
+    } else if (!room) {
       const c = root.querySelector("#rc").value.trim().toUpperCase();
-      if (!/^[A-Z]{4}$/.test(c)) return (root.querySelector("#err").textContent = "Enter the 4-letter room code from the TV.");
+      if (!/^[A-Z]{4}$/.test(c)) return err("Enter the 4-letter room code, or start a new game.");
       room = c;
+      history.replaceState(null, "", "/play?r=" + room);
     }
-    if (!name) return (root.querySelector("#err").textContent = "Please enter your name.");
     profile.name = name;
     store.set("profile", profile);
     start();
   };
-  root.querySelector("#go").onclick = go;
-  root.querySelector("#nm").onkeydown = (e) => e.key === "Enter" && go();
+  root.querySelector("#go").onclick = () => go(false);
+  const nw = root.querySelector("#new");
+  if (nw) nw.onclick = () => go(true);
+  root.querySelector("#nm").onkeydown = (e) => e.key === "Enter" && go(false);
 }
 
 function start() {
@@ -158,11 +181,17 @@ function render() {
       const n = S.players.filter((p) => p.connected).length;
       root.innerHTML = `${header()}
         <div class="card"><h2>You're in! 🎅</h2>
-          <p>Wait for everyone to join (scan the QR code on the TV). When <b>everyone</b> is here, tap the big button — the game locks and runs itself.</p>
+          <p>Wait for everyone to join (using the room code or QR below, or the TV). When <b>everyone</b> is here, tap the big button — the game locks and runs itself.</p>
           <div class="plist">${S.players.map((p) => `<div class="pl ${p.connected ? "" : "off"}"><span class="av">${p.avatar}</span><span>${esc(p.name)}</span></div>`).join("")}</div>
           <button class="vbtn" id="edit" style="margin-top:12px;width:100%;font-size:.95em">✏️ Change my name / elf</button></div>
         <button class="btn green" id="ready" ${n < 2 ? "disabled" : ""}>✅ ALL PLAYERS READY</button>
-        <p class="dim" style="text-align:center">${n < 2 ? "Waiting for at least 2 players…" : `${n} players joined. This locks the game for everyone!`}</p>`;
+        <p class="dim" style="text-align:center">${n < 2 ? "Waiting for at least 2 players…" : `${n} players joined. This locks the game for everyone!`}</p>
+        <div class="card" style="text-align:center;margin-top:18px"><div class="dim">Room code</div>
+          <div class="display gold" style="font-size:2.8em;letter-spacing:.15em;line-height:1.1">${esc(room)}</div>
+          <div style="background:#fff;border-radius:14px;padding:8px;width:170px;margin:10px auto">${qrSvg(inviteUrl())}</div>
+          <p class="dim" style="font-size:.85em;margin-bottom:10px">Invite friends: have them scan this, or open <b>${esc(location.host)}/play</b> and type the code.<br>Got a TV? Open <b>${esc(location.host)}</b> on it, choose <b>Join game</b> and enter the code.</p>
+          <button class="vbtn" id="share" style="width:100%">📤 Share invite</button></div>`;
+      root.querySelector("#share").onclick = shareInvite;
       root.querySelector("#edit").onclick = showEdit;
       const rb = root.querySelector("#ready");
       let armed = false;
@@ -179,7 +208,7 @@ function render() {
       break;
     }
     case "countdown":
-      root.innerHTML = `${header()}<div class="card" style="text-align:center"><h2>🔒 Game locked!</h2><p>Get ready — look at the TV!</p></div>`;
+      root.innerHTML = `${header()}<div class="card" style="text-align:center"><h2>🔒 Game locked!</h2><p>Get ready — here we go!</p></div>`;
       break;
     case "intro":
       root.innerHTML = `${header()}<div class="card" style="text-align:center"><div class="dim">Round ${S.round} of ${S.rounds}</div><div class="big-letter"><div class="bauble">${esc(S.letter)}</div></div><p>Every answer must start with <b class="gold">${esc(S.letter)}</b></p></div>`;
@@ -199,6 +228,16 @@ function render() {
       break;
     }
   }
+}
+
+const inviteUrl = () => `${location.origin}/play?r=${room}`;
+async function shareInvite() {
+  const data = { title: "Christmas Categories", text: `Join my Christmas Categories game! Room code: ${room}`, url: inviteUrl() };
+  try {
+    if (navigator.share) return await navigator.share(data);
+    await navigator.clipboard.writeText(inviteUrl());
+    toast("Invite link copied!");
+  } catch {}
 }
 
 function showEdit() {
@@ -233,7 +272,7 @@ function showEdit() {
 function renderSpectator() {
   const msg = rejected === "full" ? "This room is full." : "This game has already started and is locked.";
   const label = { lobby: "Waiting for players", countdown: "Starting…", intro: "Round starting", play: "Round in progress", review: "Reviewing answers", roundEnd: "Between rounds", final: "Game over" }[S.phase];
-  root.innerHTML = `${header()}<div class="card"><h2>👀 Spectating</h2><p>${msg} Watch the big screen — you can join the next game once it's back in the lobby.</p><p class="gold">${label}${S.letter ? ` · Letter ${esc(S.letter)}` : ""}</p>${S.phase === "lobby" ? `<button class="btn green" id="rj">Join now</button>` : ""}</div>${S.players.length ? board(false) : ""}`;
+  root.innerHTML = `${header()}<div class="card"><h2>👀 Spectating</h2><p>${msg} Watch along — you can join the next game once it's back in the lobby.</p><p class="gold">${label}${S.letter ? ` · Letter ${esc(S.letter)}` : ""}</p>${S.phase === "lobby" ? `<button class="btn green" id="rj">Join now</button>` : ""}</div>${S.players.length ? board(false) : ""}`;
   const rj = root.querySelector("#rj");
   if (rj) rj.onclick = () => location.reload();
 }

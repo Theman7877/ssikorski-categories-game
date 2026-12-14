@@ -405,6 +405,10 @@ export class Room extends DurableObject {
   async hello(ws, m) {
     const S = this.S;
     if (m.role !== "player") {
+      if (m.join && !S.order.length && S.phase === "lobby") {
+        this.send(ws, { t: "noroom" });
+        return ws.close(1000, "noroom");
+      }
       ws.serializeAttachment({ role: "tv" });
       this.send(ws, this.view());
       return this.schedule();

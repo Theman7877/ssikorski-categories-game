@@ -223,3 +223,22 @@ body.ph { font-size: 17px; }
 .lead .sc { font-weight: 900; font-size: 1.2em; }
 .lead .rp { color: var(--ok); font-size: .85em; }
 .lead.me { color: var(--gold); }
+
+/* TV landing */
+.landing { display: grid; grid-template-columns: 1fr 1fr; gap: 3vw; max-width: 72vw; margin: 1.5em auto 0; }
+.lcard { background: var(--card); border: 2px solid var(--line); border-radius: 1.2em; padding: 1.4em; text-align: center; animation: rise .5s both; }
+.lcard h2 { font-size: 2.2em; color: var(--gold); margin-bottom: .2em; }
+.lcard p { opacity: .85; line-height: 1.4; margin: 0 0 1em; }
+.lcard .field { text-align: center; text-transform: uppercase; letter-spacing: .4em; font-size: 1.6em; margin-bottom: .5em; }
+.lcard .btn { font-size: 1.15em; }
+
+/* narrow TV windows (tablets, small browser panes) */
+@media (max-width: 900px) {
+  body.tv { font-size: 15px; }
+  .lobby, .play, .landing { grid-template-columns: 1fr; max-width: 100%; }
+  .qrbox { margin: 0 auto; }
+  .qrbox svg { width: 55vw; max-width: none; }
+  .cats { grid-template-columns: 1fr; }
+  .board { max-width: 100%; }
+  .tv header { flex-wrap: wrap; }
+}
