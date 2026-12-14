@@ -33,7 +33,9 @@ function landing() {
     location.href = `/?room=${c}&j=1`;
   };
   $("joinb").onclick = go;
-  $("jc").onkeydown = (e) => e.key === "Enter" && go();
+  $("jc").onkeydown = (e) => {
+    if (e.key === "Enter") go();
+  };
 }
 
 function qrSvg(text) {

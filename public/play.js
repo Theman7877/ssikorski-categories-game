@@ -97,7 +97,9 @@ function showJoin(msg) {
   root.querySelector("#go").onclick = () => go(false);
   const nw = root.querySelector("#new");
   if (nw) nw.onclick = () => go(true);
-  root.querySelector("#nm").onkeydown = (e) => e.key === "Enter" && go(false);
+  root.querySelector("#nm").onkeydown = (e) => {
+    if (e.key === "Enter") go(false);
+  };
 }
 
 function start() {
@@ -272,7 +274,9 @@ function showEdit() {
     render();
   };
   root.querySelector("#save").onclick = save;
-  root.querySelector("#nm").onkeydown = (e) => e.key === "Enter" && save();
+  root.querySelector("#nm").onkeydown = (e) => {
+    if (e.key === "Enter") save();
+  };
 }
 
 function renderSpectator() {
