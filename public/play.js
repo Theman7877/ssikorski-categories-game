@@ -34,6 +34,7 @@ let formKey = null;
 let sendTimer = null;
 let toastTimer = null;
 let doneSent = false;
+let editing = false;
 
 // ---------- join screen ----------
 function showJoin(msg) {
@@ -71,6 +72,7 @@ function showJoin(msg) {
 }
 
 function start() {
+  store.set("room", room);
   root.innerHTML = `<div class="card"><h2>Connecting…</h2></div>`;
   net = connect({
     room,
@@ -136,6 +138,8 @@ function render() {
   if (!S) return;
   if (rejected) return renderSpectator();
   if (!welcomed || !me()) return;
+  if (S.phase !== "lobby") editing = false;
+  if (editing) return;
 
   const key = { lobby: "lobby", countdown: "countdown", intro: "intro" + S.round, play: "play" + S.round, review: `rv${S.round}-${S.rev}`, roundEnd: "end" + S.round, final: "final" }[S.phase];
   if (S.phase === "play") {
@@ -155,9 +159,11 @@ function render() {
       root.innerHTML = `${header()}
         <div class="card"><h2>You're in! 🎅</h2>
           <p>Wait for everyone to join (scan the QR code on the TV). When <b>everyone</b> is here, tap the big button — the game locks and runs itself.</p>
-          <div class="plist">${S.players.map((p) => `<div class="pl ${p.connected ? "" : "off"}"><span class="av">${p.avatar}</span><span>${esc(p.name)}</span></div>`).join("")}</div></div>
+          <div class="plist">${S.players.map((p) => `<div class="pl ${p.connected ? "" : "off"}"><span class="av">${p.avatar}</span><span>${esc(p.name)}</span></div>`).join("")}</div>
+          <button class="vbtn" id="edit" style="margin-top:12px;width:100%;font-size:.95em">✏️ Change my name / elf</button></div>
         <button class="btn green" id="ready" ${n < 2 ? "disabled" : ""}>✅ ALL PLAYERS READY</button>
         <p class="dim" style="text-align:center">${n < 2 ? "Waiting for at least 2 players…" : `${n} players joined. This locks the game for everyone!`}</p>`;
+      root.querySelector("#edit").onclick = showEdit;
       const rb = root.querySelector("#ready");
       let armed = false;
       rb.onclick = () => {
@@ -193,6 +199,35 @@ function render() {
       break;
     }
   }
+}
+
+function showEdit() {
+  editing = true;
+  const m = me();
+  const taken = new Set(S.players.filter((p) => p.id !== pid).map((p) => p.avatar));
+  let av = m.avatar;
+  root.innerHTML = `${header()}<div class="card"><h2>Change name / elf</h2>
+    <input id="nm" class="field" maxlength="14" value="${esc(m.name)}" autocomplete="off" />
+    <div class="avgrid">${AVATARS.map((a) => `<button type="button" data-a="${a}" class="${a === av ? "sel" : ""}" ${taken.has(a) ? "disabled style=\"opacity:.25\"" : ""}>${a}</button>`).join("")}</div>
+    <button class="btn green" id="save" style="font-size:1.1em;padding:14px">Save</button></div>`;
+  root.querySelectorAll(".avgrid button").forEach((b) => {
+    b.onclick = () => {
+      av = b.dataset.a;
+      root.querySelectorAll(".avgrid button").forEach((x) => x.classList.toggle("sel", x === b));
+    };
+  });
+  const save = () => {
+    const name = root.querySelector("#nm").value.trim();
+    if (!name) return;
+    profile = { name, avatar: av };
+    store.set("profile", profile);
+    net.send({ t: "rename", name, avatar: av });
+    editing = false;
+    formKey = null;
+    render();
+  };
+  root.querySelector("#save").onclick = save;
+  root.querySelector("#nm").onkeydown = (e) => e.key === "Enter" && save();
 }
 
 function renderSpectator() {
@@ -354,5 +389,5 @@ function updateReview() {
 }
 
 // ---------- boot ----------
-if (room && /^[A-Z]{4}$/.test(room) && profile.name) start();
+if (room && /^[A-Z]{4}$/.test(room) && profile.name && store.get("room", "") === room) start();
 else showJoin();

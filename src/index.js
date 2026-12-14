@@ -381,6 +381,15 @@ export class Room extends DurableObject {
         this.maybeEarly();
         return this.commit();
       }
+      case "rename": {
+        if (S.phase !== "lobby") return;
+        const p = S.players[id];
+        const name = clean(m.name, 14);
+        if (name) p.name = name;
+        const taken = S.order.some((o) => o !== id && S.players[o].avatar === m.avatar);
+        if (AVATARS.includes(m.avatar) && !taken) p.avatar = m.avatar;
+        return this.commit();
+      }
       case "again": {
         if (S.phase !== "final") return;
         const conn = this.connectedIds();
