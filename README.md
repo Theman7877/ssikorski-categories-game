@@ -1,6 +1,6 @@
-# 🎄 Christmas Scattergories
+# 🎄 Christmas Categories
 
-A host-less, Christmas-themed Scattergories for parties. Put the TV page on a big screen, everyone joins by scanning the QR code, and the game runs itself.
+A host-less, Christmas-themed category game for parties. Put the TV page on a big screen, everyone joins by scanning the QR code, and the game runs itself.
 
 - **TV / big screen:** `/` — QR code, letter, countdown timer, the category prompts, and a walk-through of every answer.
 - **Phones:** `/play?r=ABCD` (what the QR code opens) — enter a name, type answers, veto bad ones.

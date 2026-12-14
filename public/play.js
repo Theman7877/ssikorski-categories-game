@@ -39,7 +39,7 @@ let doneSent = false;
 function showJoin(msg) {
   formKey = null;
   root.innerHTML = `
-    <div class="top"><div class="logo">Christmas Scattergories</div></div>
+    <div class="top"><div class="logo">Christmas Categories</div></div>
     <div class="card">
       <h2>Join the party 🎄</h2>
       ${room ? `<p class="dim">Room <b class="gold">${esc(room)}</b></p>` : `<input id="rc" class="field" maxlength="4" placeholder="Room code (on the TV)" autocapitalize="characters" style="margin-bottom:10px;text-transform:uppercase" />`}
@@ -119,7 +119,7 @@ const remaining = () => Math.max(0, S.deadline - net.now());
 
 function header() {
   const m = me();
-  return `<div class="top"><div class="logo">Scattergories</div>${m ? `<div class="me"><span class="av">${m.avatar}</span>${esc(m.name)} · <b class="gold">${m.score}</b></div>` : ""}</div>`;
+  return `<div class="top"><div class="logo">Categories</div>${m ? `<div class="me"><span class="av">${m.avatar}</span>${esc(m.name)} · <b class="gold">${m.score}</b></div>` : ""}</div>`;
 }
 
 function board(showRound) {

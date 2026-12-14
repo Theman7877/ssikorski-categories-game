@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Christmas Scattergories - a host-less party game played on phones with a TV scoreboard",
+  "description": "Christmas Categories - a host-less party game played on phones with a TV scoreboard",
   "scripts": {
     "dev": "wrangler dev",
     "dev:fast": "wrangler dev --var FAST:1",
