@@ -6,22 +6,38 @@ snow(document.getElementById("snow"));
 const CODE_LETTERS = "ABCDEFGHJKLMNPRSTWXYZ";
 const newCode = () => Array.from({ length: 4 }, () => CODE_LETTERS[Math.floor(Math.random() * CODE_LETTERS.length)]).join("");
 const params = new URLSearchParams(location.search);
-const room = (params.get("room") || "").toUpperCase();
+// The room lives in this tab's sessionStorage, so a refresh keeps the game but a
+// fresh visit to the main page always starts at the Host / Join / Play choice.
+// (An explicit ?room=ABCD link still works.)
+let saved = {};
+try {
+  saved = JSON.parse(sessionStorage.getItem("tv") || "{}");
+} catch {}
+const fromUrl = (params.get("room") || "").toUpperCase();
+const room = /^[A-Z]{4}$/.test(fromUrl) ? fromUrl : saved.code || "";
 const hasRoom = /^[A-Z]{4}$/.test(room);
+const goRoom = (code, j) => {
+  sessionStorage.setItem("tv", JSON.stringify({ code, j }));
+  location.href = "/";
+};
+const leaveRoom = () => {
+  sessionStorage.removeItem("tv");
+  location.href = "/";
+};
 // A phone that opens the main page is a player, not a TV: send it to the phone flow.
 // (Add ?tv=1 to force the big-screen page on any device.)
 const isPhone = navigator.maxTouchPoints > 0 && Math.min(screen.width, screen.height) < 700;
 if (isPhone && params.get("tv") !== "1") {
   location.replace(hasRoom ? `/play?r=${room}` : "/play");
 }
-const joinMode = params.get("j") === "1"; // this screen joined a game that a phone started
+const joinMode = fromUrl ? params.get("j") === "1" : !!saved.j; // this screen joined a game that a phone started
 const joinUrl = `${location.origin}/play?r=${room}`;
 
 const $ = (id) => document.getElementById(id);
 const main = $("main");
 const nr = $("newroom");
 nr.textContent = "Back to start";
-nr.onclick = () => (location.href = "/");
+nr.onclick = leaveRoom;
 
 function landing() {
   const bad = params.get("err") === "noroom";
@@ -35,11 +51,11 @@ function landing() {
     <div style="max-width:30em;margin:1.6em auto 0;text-align:center"><div class="dim" style="margin-bottom:.4em">Want to play yourself on this device instead?</div>
       <button class="btn" id="playhere" style="background:linear-gradient(#35c07a,#1a8f55);box-shadow:0 5px 0 #0e5c35">🎮 Play on this device</button></div>`;
   $("playhere").onclick = () => (location.href = "/play");
-  $("host").onclick = () => (location.href = "/?room=" + newCode());
+  $("host").onclick = () => goRoom(newCode(), false);
   const go = () => {
     const c = $("jc").value.trim().toUpperCase();
     if (!/^[A-Z]{4}$/.test(c)) return ($("jerr").textContent = "Enter the 4-letter room code.");
-    location.href = `/?room=${c}&j=1`;
+    goRoom(c, true);
   };
   $("joinb").onclick = go;
   $("jc").onkeydown = (e) => {
@@ -72,7 +88,10 @@ if (hasRoom) net = connect({
   hello: () => ({ t: "hello", role: "tv", join: joinMode }),
   onStatus: (ok) => ($("off").hidden = ok),
   onMessage: (m) => {
-    if (m.t === "noroom") location.href = `/?err=noroom&code=${room}`;
+    if (m.t === "noroom") {
+      sessionStorage.removeItem("tv");
+      location.href = `/?err=noroom&code=${room}`;
+    }
     if (m.t === "state") {
       S = m;
       render();
