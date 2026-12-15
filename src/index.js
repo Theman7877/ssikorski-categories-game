@@ -365,7 +365,7 @@ export class Room extends DurableObject {
         if (S.done.includes(id) || a.filter(Boolean).length < S.categories.length) return;
         S.done.push(id);
         if (!this.maybeEarly()) {
-          S.banner = { text: `${S.players[id].avatar === "stocking" ? "🎄" : S.players[id].avatar} ${S.players[id].name} finished!`, at: Date.now() };
+          S.banner = { text: `${["stocking", "grinch", "sleigh"].includes(S.players[id].avatar) ? "🎄" : S.players[id].avatar} ${S.players[id].name} finished!`, at: Date.now() };
           if (S.deadline - Date.now() > this.T.hurry) S.deadline = Date.now() + this.T.hurry;
         }
         return this.commit();
