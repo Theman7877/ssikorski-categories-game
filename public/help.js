@@ -11,8 +11,8 @@ const HELP_HTML = `
   <li><b>Letter reveal.</b> Everyone sees the round's letter.</li>
   <li><b>Answer time (2 minutes).</b> Type an answer for each category. Every answer has to start with the letter. A leading "the / a / an" is ignored, so "The Grinch" works for G <i>or</i> T. Answers save automatically.</li>
   <li><b>Finished early?</b> Once all 8 are filled in, tap <i>I'm finished</i>. That cuts everyone's clock down to 15 seconds, so don't tap it unless you mean it.</li>
-  <li><b>Review.</b> The game walks through the categories one at a time and shows everyone's answers. Each category stays up for about 14 seconds, or until every player taps <i>Ready for next</i>.</li>
-  <li><b>Scoreboard</b> between rounds, then a winner after round 3.</li>
+  <li><b>Review.</b> The game walks through the categories one at a time and shows everyone's answers. Each category stays up for up to 60 seconds, or until every player taps <i>Ready for next</i>.</li>
+  <li><b>Scoreboard</b> between rounds. The next round begins once every player taps <i>Ready</i>, so nobody gets a head start. A winner is crowned after round 3.</li>
 </ol>
 
 <h3>Scoring</h3>

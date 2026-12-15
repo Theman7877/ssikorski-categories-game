@@ -173,6 +173,7 @@ function render() {
   if (S.phase !== "lobby") editing = false;
   if (editing) return;
 
+  if (S.phase === "intro" || S.phase === "lobby") myAnswers = [];
   const key = { lobby: "lobby", countdown: "countdown", intro: "intro" + S.round, play: "play" + S.round, review: `rv${S.round}-${S.rev}`, roundEnd: "end" + S.round, final: "final" }[S.phase];
   if (S.phase === "play") {
     if (formKey !== key) {
@@ -183,6 +184,7 @@ function render() {
     return updatePlay();
   }
   if (S.phase === "review" && formKey === key) return updateReview();
+  if (S.phase === "roundEnd" && formKey === key) return updateRoundEnd();
   formKey = key;
   const m = me();
   switch (S.phase) {
@@ -227,7 +229,9 @@ function render() {
       buildReview();
       break;
     case "roundEnd":
-      root.innerHTML = `${header()}<h2>Round ${S.round} complete!</h2>${board(true)}<p class="dim" style="text-align:center">${S.round < S.rounds ? "Next round starting soon…" : "Final results coming up…"}</p>`;
+      root.innerHTML = `${header()}<h2>Round ${S.round} complete!</h2>${board(true)}<p class="dim" id="rewait" style="text-align:center"></p><button class="btn" id="nx"></button>`;
+      root.querySelector("#nx").onclick = () => net.send({ t: "next" });
+      updateRoundEnd();
       break;
     case "final": {
       const sorted = [...S.players].sort((a, b) => b.score - a.score);
@@ -417,7 +421,7 @@ function updateReview() {
   const r = S.review;
   if (!r) return;
   const list = root.querySelector("#rlist");
-  list.innerHTML = S.players
+  list.innerHTML = [...S.players.filter((p) => p.id === pid), ...S.players.filter((p) => p.id !== pid)]
     .map((p) => {
       const e = r.entries[p.id] || { raw: "", status: "blank", vetoes: 0 };
       const mine = p.id === pid;
@@ -437,6 +441,17 @@ function updateReview() {
     nx.textContent = m.next ? "Waiting for others…" : "⏭ Ready for next";
   }
   tick();
+}
+
+function updateRoundEnd() {
+  const nx = root.querySelector("#nx");
+  if (!nx) return;
+  const conn = S.players.filter((p) => p.connected);
+  const n = conn.filter((p) => p.next).length;
+  const m = me();
+  nx.disabled = !!m.next;
+  nx.textContent = m.next ? "Waiting for others…" : S.round < S.rounds ? "▶ Ready for next round" : "🏆 Ready for final results";
+  root.querySelector("#rewait").textContent = `${n} of ${conn.length} ready — the game continues when everyone is ready.`;
 }
 
 // ---------- boot ----------

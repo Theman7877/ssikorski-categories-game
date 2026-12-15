@@ -204,7 +204,7 @@ const BUILD = {
     }, S.players.length * 220 + 900);
   },
   roundEnd() {
-    main.innerHTML = `<div class="splash" style="margin-bottom:1em"><div class="kicker">Round ${S.round} complete</div><div class="display gold" style="font-size:3.6em">Scoreboard</div></div><div class="board" id="board"></div><div class="hint">${S.round < S.rounds ? "Next round starts in a moment…" : "Calculating the winner…"}</div>`;
+    main.innerHTML = `<div class="splash" style="margin-bottom:1em"><div class="kicker">Round ${S.round} complete</div><div class="display gold" style="font-size:3.6em">Scoreboard</div></div><div class="board" id="board"></div><div class="hint" id="rehint"></div>`;
   },
   final() {
     main.innerHTML = `<div class="winner" id="win"></div><div class="podium" id="podium"></div><div class="board" id="board"></div><div class="hint">🎁 Tap <b class="gold">PLAY AGAIN</b> on your phone to start another game</div>`;
@@ -253,6 +253,9 @@ const UPDATE = {
   },
   roundEnd(s) {
     board(s, true);
+    const conn = s.players.filter((p) => p.connected);
+    const n = conn.filter((p) => p.next).length;
+    $("rehint").textContent = `📱 Tap "Ready" on your phone to continue — ${n} of ${conn.length} ready`;
   },
   final(s) {
     board(s, false);

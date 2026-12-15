@@ -8,7 +8,7 @@ const GC_MS = 6 * 3600 * 1000; // idle rooms are wiped after 6 hours
 function timings(fast) {
   return fast
     ? { countdown: 1500, intro: 1500, play: 12000, review: 2500, roundEnd: 2000, hurry: 4000 }
-    : { countdown: 6000, intro: 5000, play: 120000, review: 14000, roundEnd: 10000, hurry: 15000 };
+    : { countdown: 6000, intro: 5000, play: 120000, review: 60000, roundEnd: 120000, hurry: 15000 };
 }
 
 function shuffle(a) {
@@ -260,6 +260,7 @@ export class Room extends DurableObject {
       S.deadline = Date.now() + this.T.review;
     } else {
       S.phase = "roundEnd";
+      S.nextVotes = [];
       S.deadline = Date.now() + this.T.roundEnd;
     }
   }
@@ -280,6 +281,11 @@ export class Room extends DurableObject {
     }
     if (S.phase === "review" && conn.every((id) => S.nextVotes.includes(id))) {
       this.finishCategory();
+      return true;
+    }
+    if (S.phase === "roundEnd" && conn.every((id) => S.nextVotes.includes(id))) {
+      if (S.round < ROUNDS) this.startRound();
+      else this.toFinal();
       return true;
     }
     return false;
@@ -376,7 +382,7 @@ export class Room extends DurableObject {
         return this.broadcast();
       }
       case "next": {
-        if (S.phase !== "review") return;
+        if (S.phase !== "review" && S.phase !== "roundEnd") return;
         if (!S.nextVotes.includes(id)) S.nextVotes.push(id);
         this.maybeEarly();
         return this.commit();
