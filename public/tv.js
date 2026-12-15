@@ -53,7 +53,7 @@ function landing() {
     <div class="landing">
       <div class="lcard"><h2>Host game</h2>
         <div class="intro"><p>Start a brand-new game. Pick how this device takes part.</p></div>
-        <div class="opt"><button class="btn" id="host">📺 Use as Leaderboard</button>
+        <div class="opt"><button class="btn" id="host">📺 Host as Leaderboard</button>
           <div class="dim note">Big screen with the QR code, timer and answers. Players join on their phones.</div></div>
         <div class="opt"><button class="btn gold" id="playhere">🎮 Host as Player</button>
           <div class="dim note">Play from this device. You'll get a room code and QR to share.</div></div></div>
