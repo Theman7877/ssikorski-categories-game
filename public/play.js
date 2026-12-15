@@ -71,7 +71,12 @@ function showJoin(msg) {
       <button class="btn green" id="go">Join game</button>
       ${room ? "" : `<p class="dim" style="text-align:center;margin:12px 0 8px">— or —</p><button class="btn gold" id="new">🎁 Start a new game</button>
         <p class="dim" style="text-align:center;margin:14px 0 0;font-size:.9em">On a TV, monitor or tablet? <a href="/?tv=1" style="color:var(--gold)">Use this device as the big screen instead</a></p>`}
+      <button class="btn back" id="backstart">← Back to start</button>
     </div>`;
+  root.querySelector("#backstart").onclick = () => {
+    store.set("room", "");
+    location.href = "/";
+  };
   root.querySelectorAll(".avgrid button").forEach((b) => {
     b.onclick = () => {
       profile.avatar = b.dataset.a;
