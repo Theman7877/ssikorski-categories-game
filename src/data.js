@@ -1,7 +1,7 @@
 // Letters that have plenty of Christmassy answers (no Q, U, V, X, Y, Z).
 export const LETTERS = "ABCDEFGHIJKLMNOPRSTW".split("");
 
-export const AVATARS = ["🎅", "🤶", "🦌", "⛄", "🎄", "🎁", "🧑‍🎄", "🔔", "⭐", "🍪", "🧦", "❄️"];
+export const AVATARS = ["🎅", "🤶", "🦌", "⛄", "🎄", "🎁", "🧑‍🎄", "🔔", "⭐", "🍪", "stocking", "❄️", "grinch"];
 
 export const CATEGORIES = [
   "Christmas song or carol",

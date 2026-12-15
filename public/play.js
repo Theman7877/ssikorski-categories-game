@@ -1,5 +1,5 @@
 import { connect, esc, snow } from "./net.js";
-import { startsOk } from "./shared.js";
+import { startsOk, avHtml } from "./shared.js";
 import { openHelp } from "./help.js";
 
 document.addEventListener("click", (e) => {
@@ -9,7 +9,7 @@ const HELPBTN = `<button class="hbtn" data-help aria-label="How to play">?</butt
 
 snow(document.getElementById("snow"));
 const root = document.getElementById("root");
-const AVATARS = ["🎅", "🤶", "🦌", "⛄", "🎄", "🎁", "🧑‍🎄", "🔔", "⭐", "🍪", "🧦", "❄️"];
+const AVATARS = ["🎅", "🤶", "🦌", "⛄", "🎄", "🎁", "🧑‍🎄", "🔔", "⭐", "🍪", "stocking", "❄️", "grinch"];
 
 const params = new URLSearchParams(location.search);
 let room = (params.get("r") || params.get("room") || "").toUpperCase();
@@ -65,7 +65,7 @@ function showJoin(msg) {
       <h2>${room ? "Join the party 🎄" : "Let's play 🎄"}</h2>
       ${room ? `<p class="dim">Room <b class="gold">${esc(room)}</b></p>` : ""}
       <input id="nm" class="field" maxlength="14" placeholder="Your name" value="${esc(profile.name)}" autocomplete="off" />
-      <div class="avgrid">${AVATARS.map((a) => `<button type="button" data-a="${a}" class="${a === profile.avatar ? "sel" : ""}">${a}</button>`).join("")}</div>
+      <div class="avgrid">${AVATARS.map((a) => `<button type="button" data-a="${a}" class="${a === profile.avatar ? "sel" : ""}">${avHtml(a)}</button>`).join("")}</div>
       ${room ? "" : `<input id="rc" class="field" maxlength="4" placeholder="Room code (to join a game)" autocapitalize="characters" autocomplete="off" style="margin-bottom:10px;text-transform:uppercase;text-align:center;letter-spacing:.3em" />`}
       <div class="err" id="err">${esc(msg || "")}</div>
       <button class="btn green" id="go">Join game</button>
@@ -153,14 +153,14 @@ const remaining = () => Math.max(0, S.deadline - net.now());
 
 function header() {
   const m = me();
-  return `<div class="top"><div class="logo">Categories</div><div class="right">${m ? `<div class="me"><span class="av">${m.avatar}</span>${esc(m.name)} · <b class="gold">${m.score}</b></div>` : ""}${HELPBTN}</div></div>`;
+  return `<div class="top"><div class="logo">Categories</div><div class="right">${m ? `<div class="me"><span class="av">${avHtml(m.avatar)}</span>${esc(m.name)} · <b class="gold">${m.score}</b></div>` : ""}${HELPBTN}</div></div>`;
 }
 
 function board(showRound) {
   const sorted = [...S.players].sort((a, b) => b.score - a.score);
   return `<div class="card">${sorted
     .map(
-      (p, i) => `<div class="lead ${p.id === pid ? "me" : ""}"><span class="rk">${i + 1}</span><span>${p.avatar}</span><span class="nm">${esc(p.name)}</span>${showRound ? `<span class="rp">+${S.roundPoints[p.id] || 0}</span>` : ""}<span class="sc">${p.score}</span></div>`
+      (p, i) => `<div class="lead ${p.id === pid ? "me" : ""}"><span class="rk">${i + 1}</span><span>${avHtml(p.avatar)}</span><span class="nm">${esc(p.name)}</span>${showRound ? `<span class="rp">+${S.roundPoints[p.id] || 0}</span>` : ""}<span class="sc">${p.score}</span></div>`
     )
     .join("")}</div>`;
 }
@@ -200,7 +200,7 @@ function render() {
       root.innerHTML = `${header()}
         <div class="card"><h2>You're in! 🎅</h2>
           <p>${n < 2 ? "You're the first one here. <b>Waiting for others to join</b> — share the room code or QR code below." : "Waiting for everyone else to join. When <b>everyone</b> is here, tap the big button — the game locks and runs itself."}</p>
-          <div class="plist">${S.players.map((p) => `<div class="pl ${p.connected ? "" : "off"}"><span class="av">${p.avatar}</span><span>${esc(p.name)}</span></div>`).join("")}</div>
+          <div class="plist">${S.players.map((p) => `<div class="pl ${p.connected ? "" : "off"}"><span class="av">${avHtml(p.avatar)}</span><span>${esc(p.name)}</span></div>`).join("")}</div>
           <button class="vbtn" id="edit" style="margin-top:12px;width:100%;font-size:.95em">✏️ Change my name / elf</button></div>
         ${n < 2 ? share + ready : ready + share}`;
       root.querySelector("#share").onclick = shareInvite;
@@ -237,7 +237,7 @@ function render() {
       const sorted = [...S.players].sort((a, b) => b.score - a.score);
       const win = sorted.filter((p) => p.score === sorted[0].score);
       const iWon = win.some((p) => p.id === pid);
-      root.innerHTML = `${header()}<div class="card" style="text-align:center"><h2>${iWon ? "🏆 You won!" : "Game over!"}</h2><p>${win.map((w) => w.avatar + " " + esc(w.name)).join(" & ")} ${win.length > 1 ? "tie" : "wins"} with <b class="gold">${sorted[0].score}</b> points</p></div>${board(false)}<button class="btn gold" id="again">🎁 PLAY AGAIN</button>`;
+      root.innerHTML = `${header()}<div class="card" style="text-align:center"><h2>${iWon ? "🏆 You won!" : "Game over!"}</h2><p>${win.map((w) => avHtml(w.avatar) + " " + esc(w.name)).join(" & ")} ${win.length > 1 ? "tie" : "wins"} with <b class="gold">${sorted[0].score}</b> points</p></div>${board(false)}<button class="btn gold" id="again">🎁 PLAY AGAIN</button>`;
       root.querySelector("#again").onclick = () => net.send({ t: "again" });
       break;
     }
@@ -261,7 +261,7 @@ function showEdit() {
   let av = m.avatar;
   root.innerHTML = `${header()}<div class="card"><h2>Change name / elf</h2>
     <input id="nm" class="field" maxlength="14" value="${esc(m.name)}" autocomplete="off" />
-    <div class="avgrid">${AVATARS.map((a) => `<button type="button" data-a="${a}" class="${a === av ? "sel" : ""}" ${taken.has(a) ? "disabled style=\"opacity:.25\"" : ""}>${a}</button>`).join("")}</div>
+    <div class="avgrid">${AVATARS.map((a) => `<button type="button" data-a="${a}" class="${a === av ? "sel" : ""}" ${taken.has(a) ? "disabled style=\"opacity:.25\"" : ""}>${avHtml(a)}</button>`).join("")}</div>
     <button class="btn green" id="save" style="font-size:1.1em;padding:14px">Save</button></div>`;
   root.querySelectorAll(".avgrid button").forEach((b) => {
     b.onclick = () => {
@@ -427,7 +427,7 @@ function updateReview() {
       const mine = p.id === pid;
       const voted = (r.vetoes[p.id] || []).includes(pid);
       return `<div class="rcard ${e.status} ${mine ? "mine" : ""}">
-        <span class="av">${p.avatar}</span>
+        <span class="av">${avHtml(p.avatar)}</span>
         <div class="mid"><div class="nm">${esc(p.name)}${mine ? " (you)" : ""}</div><div class="a">${e.raw ? esc(e.raw) : "—"}</div><div class="st">${STAT[e.status]}${e.vetoes ? ` · 👎 ${e.vetoes}` : ""}</div></div>
         ${mine || !e.raw ? "" : `<button class="vbtn ${voted ? "on" : ""}" data-v="${p.id}">👎</button>`}
       </div>`;

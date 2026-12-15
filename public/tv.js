@@ -1,4 +1,5 @@
 import { connect, esc, snow } from "./net.js";
+import { avHtml } from "./shared.js";
 
 snow(document.getElementById("snow"));
 
@@ -142,7 +143,7 @@ function render() {
   UPDATE[S.phase](S);
 }
 
-const avatarPill = (p) => `<div class="pl ${p.connected ? "" : "off"}"><span class="av">${p.avatar}</span><span>${esc(p.name)}</span></div>`;
+const avatarPill = (p) => `<div class="pl ${p.connected ? "" : "off"}"><span class="av">${avHtml(p.avatar)}</span><span>${esc(p.name)}</span></div>`;
 
 // ---------- phases ----------
 const BUILD = {
@@ -193,7 +194,7 @@ const BUILD = {
       <div class="entries" id="entries">${S.players
         .map(
           (p, i) => `<div class="entry blank pending" id="e_${p.id}" style="animation-delay:${i * 220}ms">
-            <div class="who"><span class="av">${p.avatar}</span><span>${esc(p.name)}</span></div>
+            <div class="who"><span class="av">${avHtml(p.avatar)}</span><span>${esc(p.name)}</span></div>
             <div class="ans"></div><span class="badge" style="animation-delay:${i * 220 + 900}ms"></span><div class="vt"></div></div>`
         )
         .join("")}</div>
@@ -226,7 +227,7 @@ const UPDATE = {
   play(s) {
     totalMs = Math.max(totalMs, remaining());
     $("prog").innerHTML = s.players
-      .map((p) => `<div class="row ${p.done ? "done" : ""} ${p.connected ? "" : "off"}"><span>${p.avatar}</span><span class="nm">${esc(p.name)}</span><span class="ct">${p.done ? "✅" : `${p.filled}/${s.categories.length}`}</span></div>`)
+      .map((p) => `<div class="row ${p.done ? "done" : ""} ${p.connected ? "" : "off"}"><span>${avHtml(p.avatar)}</span><span class="nm">${esc(p.name)}</span><span class="ct">${p.done ? "✅" : `${p.filled}/${s.categories.length}`}</span></div>`)
       .join("");
     const b = s.banner;
     $("banner").innerHTML = b && Date.now() - b.at < 20000 && s.phase === "play" ? `<div class="banner">${esc(b.text)} Hurry up!</div>` : "";
@@ -266,7 +267,7 @@ const UPDATE = {
     const pods = sorted.slice(0, 3);
     const order = pods.length === 3 ? [1, 0, 2] : pods.length === 2 ? [1, 0] : [0];
     $("podium").innerHTML = order
-      .map((i) => `<div class="pod p${i + 1}" style="animation-delay:${(2 - i) * 350}ms"><div class="av">${pods[i].avatar}</div><div class="nm">${esc(pods[i].name)}</div><div class="pts">${pods[i].score} pts</div><div class="blk">${i + 1}</div></div>`)
+      .map((i) => `<div class="pod p${i + 1}" style="animation-delay:${(2 - i) * 350}ms"><div class="av">${avHtml(pods[i].avatar)}</div><div class="nm">${esc(pods[i].name)}</div><div class="pts">${pods[i].score} pts</div><div class="blk">${i + 1}</div></div>`)
       .join("");
   },
 };
@@ -275,7 +276,7 @@ function board(s, showRound) {
   const sorted = [...s.players].sort((a, b) => b.score - a.score);
   $("board").innerHTML = sorted
     .map(
-      (p, i) => `<div class="brow ${i === 0 ? "first" : ""}" style="animation-delay:${i * 120}ms"><span class="rk">${i + 1}</span><span class="av">${p.avatar}</span><span class="nm">${esc(p.name)}</span>${showRound ? `<span class="rp">+${s.roundPoints[p.id] || 0}</span>` : ""}<span class="sc">${p.score}</span></div>`
+      (p, i) => `<div class="brow ${i === 0 ? "first" : ""}" style="animation-delay:${i * 120}ms"><span class="rk">${i + 1}</span><span class="av">${avHtml(p.avatar)}</span><span class="nm">${esc(p.name)}</span>${showRound ? `<span class="rp">+${s.roundPoints[p.id] || 0}</span>` : ""}<span class="sc">${p.score}</span></div>`
     )
     .join("");
 }
