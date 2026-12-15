@@ -9,7 +9,7 @@ const HELPBTN = `<button class="hbtn" data-help aria-label="How to play">?</butt
 
 snow(document.getElementById("snow"));
 const root = document.getElementById("root");
-const AVATARS = ["🎅", "🤶", "🦌", "⛄", "🎄", "🎁", "🧝", "🔔", "⭐", "🍪", "🧦", "❄️"];
+const AVATARS = ["🎅", "🤶", "🦌", "⛄", "🎄", "🎁", "🧑‍🎄", "🔔", "⭐", "🍪", "🧦", "❄️"];
 
 const params = new URLSearchParams(location.search);
 let room = (params.get("r") || params.get("room") || "").toUpperCase();
