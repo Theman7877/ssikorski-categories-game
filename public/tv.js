@@ -247,6 +247,7 @@ const UPDATE = {
       if (!revealed) el.querySelector(".badge").style.visibility = "hidden";
       else el.querySelector(".badge").style.visibility = "";
     }
+    soundVetoes(Object.values(r.entries).reduce((n, e) => n + (e.vetoes || 0), 0), `${s.round}-${s.rev}`);
     const conn = s.players.filter((p) => p.connected);
     const nx = conn.filter((p) => p.next).length;
     $("nextinfo").textContent = `⏭ ${nx}/${conn.length} ready for next · phones can 👎 veto bad answers`;
@@ -281,6 +282,65 @@ function board(s, showRound) {
     .join("");
 }
 
+// ---------- sounds (WebAudio, no files) ----------
+// Browsers only allow audio after a tap/click/key on the TV page, so the first one unlocks it.
+let actx = null;
+let muted = localStorage.getItem("tvMuted") === "1";
+const unlock = () => {
+  try {
+    actx ||= new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === "suspended") actx.resume();
+  } catch {}
+};
+["pointerdown", "keydown", "touchstart"].forEach((ev) => addEventListener(ev, unlock, { passive: true }));
+function beep(freq, dur = 0.12, vol = 0.25, type = "square", delay = 0) {
+  if (muted || !actx || actx.state !== "running") return;
+  const t = actx.currentTime + delay;
+  const o = actx.createOscillator();
+  const g = actx.createGain();
+  o.type = type;
+  o.frequency.setValueAtTime(freq, t);
+  g.gain.setValueAtTime(vol, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  o.connect(g).connect(actx.destination);
+  o.start(t);
+  o.stop(t + dur + 0.02);
+}
+const sfx = {
+  tick: (left) => beep(left <= 3 ? 1100 : 800, 0.09, left <= 3 ? 0.35 : 0.22), // last 10s: one tick a second, higher for the last 3
+  buzzer: () => (beep(220, 0.5, 0.35, "sawtooth"), beep(165, 0.6, 0.35, "sawtooth", 0.05)),
+  veto: () => (beep(330, 0.14, 0.3, "sawtooth"), beep(220, 0.28, 0.3, "sawtooth", 0.13)),
+};
+let lastTickSec = null;
+let lastVetoTotal = null;
+let lastReviewKey = null;
+function soundTick(ms) {
+  if (S.phase !== "play") return (lastTickSec = null);
+  const sec = Math.ceil(ms / 1000);
+  if (sec === lastTickSec) return;
+  const prev = lastTickSec;
+  lastTickSec = sec;
+  if (sec >= 1 && sec <= 10 && (prev === null || prev > sec)) sfx.tick(sec);
+  if (ms <= 0 && prev !== null && prev > 0) sfx.buzzer();
+}
+function soundVetoes(total, key) {
+  if (key === lastReviewKey && lastVetoTotal !== null && total > lastVetoTotal) sfx.veto();
+  lastReviewKey = key;
+  lastVetoTotal = total;
+}
+const mb = document.createElement("button");
+mb.id = "mute";
+mb.style.cssText = "position:fixed;right:10px;bottom:10px;z-index:50;opacity:.55;font-size:1.3em;background:#0008;border:0;border-radius:50%;width:2.2em;height:2.2em;cursor:pointer";
+const paintMute = () => (mb.textContent = muted ? "🔇" : "🔊");
+mb.onclick = () => {
+  unlock();
+  muted = !muted;
+  localStorage.setItem("tvMuted", muted ? "1" : "0");
+  paintMute();
+};
+paintMute();
+document.body.appendChild(mb);
+
 // ---------- ticking ----------
 const CORNER = { countdown: "Starting", intro: "Round starts", play: "Time left", review: "Next answer", roundEnd: "Next round" };
 function tick() {
@@ -292,6 +352,7 @@ function tick() {
     cn.textContent = `⏱ ${CORNER[S.phase]} ${fmt(ms)}`;
     cn.className = S.phase !== "play" ? "" : ms <= 10000 ? "crit" : ms <= 30000 ? "low" : "";
   } else cn.hidden = true;
+  if (S.deadline) soundTick(remaining());
   if (S.phase === "countdown" && $("cd")) $("cd").textContent = Math.max(1, Math.ceil(remaining() / 1000));
   if (S.phase === "play" && $("tnum")) {
     const ms = remaining();
