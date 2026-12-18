@@ -282,6 +282,20 @@ function board(s, showRound) {
     .join("");
 }
 
+// ---------- keep the TV awake ----------
+let wake = null;
+async function keepAwake() {
+  try {
+    if ("wakeLock" in navigator && document.visibilityState === "visible" && !wake) {
+      wake = await navigator.wakeLock.request("screen");
+      wake.addEventListener("release", () => (wake = null));
+    }
+  } catch {}
+}
+keepAwake();
+document.addEventListener("visibilitychange", keepAwake);
+document.addEventListener("click", keepAwake);
+
 // ---------- sounds (WebAudio, no files) ----------
 // Browsers only allow audio after a tap/click/key on the TV page, so the first one unlocks it.
 let actx = null;
